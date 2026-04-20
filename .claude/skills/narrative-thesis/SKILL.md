@@ -40,7 +40,7 @@ Run both scripts simultaneously using shell background jobs:
 ```bash
 cd "/Users/xjz/Desktop/AI Tools Development" && \
 source .env 2>/dev/null || true && \
-python3 .claude/skills/equity-research/scripts/scrape_reddit.py \
+python3 .claude/skills/narrative-thesis/scripts/scrape_reddit.py \
   --ticker {TICKER} \
   --company "{COMPANY}" \
   --cutoff {CUTOFF_DATE} \
@@ -48,7 +48,7 @@ python3 .claude/skills/equity-research/scripts/scrape_reddit.py \
   > .tmp/equity_{TICKER}_reddit.log 2>&1 &
 
 cd "/Users/xjz/Desktop/AI Tools Development" && \
-python3 .claude/skills/equity-research/scripts/scrape_twitter.py \
+python3 .claude/skills/narrative-thesis/scripts/scrape_twitter.py \
   --ticker {TICKER} \
   --company "{COMPANY}" \
   --cutoff {CUTOFF_DATE} \
