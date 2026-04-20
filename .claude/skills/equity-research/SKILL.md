@@ -1,6 +1,6 @@
 ---
-name: equity-research
-description: Research a stock by scraping Reddit and Twitter/X for the past 6 months, then synthesize a 3-section report: top news by readership, bull theses, and bear theses. Trigger when user asks for equity research, stock analysis, bull/bear case, or sentiment on a ticker or company name.
+name: narrative-thesis
+description: Build a narrative thesis on a stock by scraping Reddit and Twitter/X for the past 6 months, then synthesize a 3-section report: top news by readership, bull theses, and bear theses. Trigger when user asks for a narrative thesis, equity research, stock analysis, bull/bear case, or sentiment on a ticker or company name.
 allowed-tools: Bash, Read, Write
 ---
 
