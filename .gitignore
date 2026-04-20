@@ -1,0 +1,9 @@
+.env
+.tmp/
+*.json
+!package.json
+__pycache__/
+*.pyc
+.DS_Store
+credentials.json
+token_*.json
