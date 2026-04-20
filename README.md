@@ -2,11 +2,15 @@
 
 A Claude Code skill that builds a **narrative thesis** on any stock by reading what real investors are actually saying on Reddit and Twitter/X over the past 6 months — not analyst reports, not price targets, but the ground-level story: what happened, who's buying and why, who's skeptical and why.
 
-Type one command. Get back a structured briefing:
+Type one command. Get back two things:
 
-- 📰 **Top 5 news events** ranked by how much the internet talked about them, each with a plain-English assessment of what it means for the company
-- 🐂 **Bull thesis** — the 3–5 strongest recurring arguments for owning the stock
-- 🐻 **Bear thesis** — the 3–5 strongest recurring concerns
+1. **A formatted 1-pager `.docx`** — a bordered table with Major News at the top, and Bulls | Bears side-by-side below. Every thesis links back to its original post. Opens automatically in Word/Pages.
+2. **A full markdown report** printed inline in chat for quick reading.
+
+Contents:
+- 📰 **Top 5 news events** ranked by readership, each with a plain-English fundamental impact assessment
+- 🐂 **Bull thesis** — the 4 strongest recurring arguments for owning the stock, with source links
+- 🐻 **Bear thesis** — the 4 strongest recurring concerns, with source links
 
 > ⚠️ This skill surfaces retail investor sentiment from public social media. It is **NOT** financial advice.
 
@@ -47,13 +51,19 @@ flowchart TD
     subgraph Synthesis ["🧠 Claude — Synthesis"]
         Read["Reads both JSON files"]
         Read --> Analyze["Clusters recurring themes\nacross Reddit + Twitter"]
-        Analyze --> Report["Writes the Narrative Thesis"]
+        Analyze --> JSON["Writes synthesis JSON\n(news + bulls + bears\nwith source URLs)"]
     end
 
-    Report --> Output(["📄 Your Report\n─────────────\n📰 Top 5 News\n🐂 Bull Thesis\n🐻 Bear Thesis"])
+    JSON --> |"equity_TSLA_synthesis.json"| Formatter
+
+    subgraph Formatter ["📄 generate_1pager.py"]
+        Docx["Builds formatted .docx\nTable layout + bold headlines\n+ clickable source links"]
+    end
+
+    Formatter --> Output(["✅ Two Outputs\n──────────────────────\n📄 equity_TSLA_1pager.docx\n   (opens automatically)\n💬 Markdown report in chat"])
 ```
 
-**In plain English:** You type a ticker. Claude reads a recipe (SKILL.md) that tells it to run two scripts in parallel — one collects Reddit posts, one collects tweets — both via Apify, a web scraping service. The scripts return structured data (news vs. thesis, ranked by engagement). Claude then reads that data and writes your report. The whole thing takes about 2–3 minutes.
+**In plain English:** You type a ticker. Claude scrapes Reddit and Twitter in parallel via Apify, synthesizes the data into a structured JSON, then runs `generate_1pager.py` to produce a formatted Word doc — Major News on top, Bulls and Bears side-by-side below, each thesis linking back to its original post. The whole thing takes about 2–3 minutes.
 
 ---
 
@@ -103,40 +113,36 @@ Claude accepts either a ticker symbol or a company name.
 
 ---
 
-## Output Example
+## Output
+
+### 1. 1-Pager `.docx` (opens automatically)
 
 ```
-# Narrative Thesis: Tesla (TSLA)
-*Sources: Reddit + Twitter/X | Past 6 months | 2026-04-20*
-
-## 📰 Major News (Top 5 by Readership)
-
-**1. Tesla Plummets 14% In Stock's 11th-Worst Day Ever**
-- Date: 2025-06-05
-- Source: Reddit — r/investing
-- Summary: Shares fell sharply following backlash over Elon Musk's
-  political activities, with multiple reports of cancelled orders in Europe.
-- Fundamental Impact: Bearish — brand damage reducing demand in key markets
-
-## 🐂 Bull Thesis
-
-**1. Full Self-Driving as a Recurring Revenue Stream**
-FSD is approaching a commercially deployable product. If Tesla transitions
-from one-time purchases to a subscription model, it unlocks a high-margin
-recurring revenue layer that the market hasn't fully priced in.
-*Frequency: Very common*
-
-## 🐻 Bear Thesis
-
-**1. Brand Damage from CEO Controversy**
-Musk's political activities have alienated a core buyer demographic —
-environmentally-minded early adopters — with measurable impact on
-European and coastal US sales volumes.
-*Frequency: Very common*
-
----
-⚠️ Based on Reddit/Twitter user sentiment only. NOT financial advice.
+┌──────────────────────────────────────────────────────┐
+│ Tesla (TSLA) — Equity Research                       │
+│ Sources: Reddit + Twitter/X  |  April 20, 2026       │
+├──────────────────────────────────────────────────────┤
+│ 📰  Major News                                       │
+│  • Tesla Plummets 14% — Shares fell sharply...       │
+│    ↳ @user1  ·  r/investing                          │
+│  • FSD V13 Launch — Full autonomous capability...    │
+│    ↳ @user2  ·  @user3                               │
+│  • ... (5 items total)                               │
+├───────────────────────────┬──────────────────────────┤
+│ 🐂  Bulls                 │ 🐻  Bears                │
+│ • FSD Revenue Stream      │ • Brand Damage from CEO  │
+│   If Tesla transitions... │   Musk's activities...   │
+│   ↳ @bull1  ·  @bull2     │   ↳ @bear1               │
+│ • ... (4 items total)     │ • ... (4 items total)    │
+└───────────────────────────┴──────────────────────────┘
+⚠️ Disclaimer: Retail sentiment only. NOT financial advice.
 ```
+
+Every `↳` line contains **clickable hyperlinks** to the original Reddit posts or tweets.
+
+### 2. Markdown report (printed in chat)
+
+A full structured report also prints inline — same content, readable without opening the file.
 
 ---
 
@@ -167,8 +173,18 @@ Apify charges by **Compute Units (RAM × time)** — you pay per actor run, not 
 ├── SKILL.md                     # The recipe Claude follows
 └── scripts/
     ├── scrape_reddit.py         # Reddit scraper — batched, finance-filtered
-    └── scrape_twitter.py        # Twitter/X scraper — batched, date-filtered
+    ├── scrape_twitter.py        # Twitter/X scraper — batched, date-filtered
+    └── generate_1pager.py       # Formats synthesis JSON → .docx 1-pager
 ```
+
+**Intermediate files** (written to `.tmp/`, not committed):
+
+| File | Description |
+|------|-------------|
+| `equity_{TICKER}_reddit.json` | Raw Reddit posts (news + thesis) |
+| `equity_{TICKER}_twitter.json` | Raw tweets (news + thesis) |
+| `equity_{TICKER}_synthesis.json` | Claude's structured synthesis with source URLs |
+| `equity_{TICKER}_1pager.docx` | **Final output** — the formatted 1-pager |
 
 ---
 
