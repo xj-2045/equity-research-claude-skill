@@ -12,16 +12,18 @@ Given a stock ticker or company name, scrape Reddit (sorted by upvotes) and Twit
 **Disclaimer**: This report is based on Reddit and Twitter/X user sentiment only. It is NOT financial advice. Always do your own research.
 
 ## Prerequisites
-`.env` at the workspace root (`AI Tools Development/.env`) must contain:
+`.env` at the workspace root (the folder containing `.claude/`) must contain:
 ```
 APIFY_API_TOKEN=...
 ```
 
 ## Input Parsing
 
+0. **Prompt for company name**: Ask the user directly: "What company would you like to analyze?" (ticker or company name). Wait for their response.
+
 1. Accept either a ticker (`TSLA`) or company name (`Tesla`). Resolve to **both** ticker and full company name before proceeding.
    - If only a name is given, infer the standard ticker (e.g. "Tesla" → "TSLA", "Apple" → "AAPL").
-   - If ambiguous, ask the user to clarify.
+   - If ambiguous, ask the user to clarify by responding with the full company name or ticker.
 
 2. Compute the 6-month cutoff date:
 ```bash
@@ -38,7 +40,7 @@ mkdir -p .tmp
 Run both scripts simultaneously using shell background jobs:
 
 ```bash
-cd "/Users/xjz/Desktop/AI Tools Development" && \
+# run from the workspace root
 source .env 2>/dev/null || true && \
 python3 .claude/skills/narrative-thesis/scripts/scrape_reddit.py \
   --ticker {TICKER} \
@@ -126,7 +128,7 @@ Write the JSON to `.tmp/equity_{TICKER}_synthesis.json`.
 Run the formatter script — it reads the synthesis JSON and produces the formatted Word document:
 
 ```bash
-cd "/Users/xjz/Desktop/AI Tools Development" && \
+# run from the workspace root
 python3 .claude/skills/narrative-thesis/scripts/generate_1pager.py \
   --input .tmp/equity_{TICKER}_synthesis.json
 ```
